@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление пользователями - ВРАЗРЫВЕ</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <header>
+        <div class="kris">
+            <p class="logo">ВРАЗРЫВЕ</p>
+            <ul class="menu">
+                <li><a href="/" style="color: white;">Лента</a></li>
+                <li><a href="/admin" style="color: white;">Админка</a></li>
+                <li><a href="/profile/<%= currentUser.id %>" style="color: white;">Профиль</a></li>
+                <li><a href="/logout" style="color: white;">Выйти</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <div class="admin-header">
+            <h1 class="admin-title"> Управление пользователями</h1>
+
+            <div class="admin-buttons">
+                <a href="/admin" class="admin-btn">← Назад в админку</a>
+
+            </div>
+
+            <div class="users-table-container">
+                <h2>Все пользователи (<%= users.length %>)</h2>
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Аватар</th>
+                            <th>Имя</th>
+                            <th>Логин</th>
+                            <th>Город</th>
+                            <th>Постов</th>
+                            <th>Дата регистрации</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (users.length===0) { %>
+                            <tr>
+                                <td colspan="8" class="empty-state">Нет зарегистрированных пользователей</td>
+                            </tr>
+                            <% } else { %>
+                                <% users.forEach(user=> { %>
+                                    <tr>
+                                        <td>
+                                            <%= user.id %>
+                                        </td>
+                                        <td>
+                                            <img src="<%= user.avatar %>" alt="Аватар" class="table-avatar">
+                                        </td>
+                                        <td>
+                                            <strong>
+                                                <%= user.name %>
+                                            </strong><br>
+                                            <small>
+                                                <%= user.age %>
+                                            </small>
+                                        </td>
+                                        <td>@<%= user.username %>
+                                        </td>
+                                        <td>
+                                            <%= user.city %>
+                                        </td>
+                                        <td><span class="badge">
+                                                <%= user.postCount %>
+                                            </span></td>
+                                        <td>
+                                            <%= new Date(user.createdAt).toLocaleDateString() %>
+                                        </td>
+                                        <td class="table-actions">
+                                            <a href="/profile/<%= user.id %>" class="btn-small"> Просмотр</a>
+                                            <form action="/admin/user/<%= user.id %>/delete" method="POST"
+                                                style="display: inline;">
+                                                <button type="submit"
+                                                    onclick="return confirm('Удалить пользователя <%= user.name %>? Все его посты и сообщения также будут удалены.')"
+                                                    class="danger-btn-small">
+                                                    Удалить
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <% }) %>
+                                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="kotik">
+            <div class="kris">
+                <p class="logo">ВРАЗРЫВЕ</p>
+                <ul class="menu">
+                    <li>Сообщения</li>
+                    <li>Новости</li>
+                    <li>Друзья</li>
+                    <li>Профиль</li>
+                </ul>
+            </div>
+            <div class="tinka">
+                <p>Политика конфиденциальности</p>
+                <p>Пользовательское соглашение</p>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - ВРАЗРЫВЕ</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <h1>ВРАЗРЫВЕ</h1>
+            <h2>Вход в систему</h2>
+            
+            <form action="/login" method="POST">
+                <input type="text" name="username" placeholder="Логин" required>
+                <input type="password" name="password" placeholder="Пароль" required>
+                <button type="submit">Войти</button>
+            </form>
+            
+            <div class="auth-links">
+                <p>Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+                <p>Или войдите как <a href="/">Гость</a> (только просмотр)</p>
+                <div class="demo-accounts">
+                    <p><strong>Демо доступ:</strong></p>
+                    <p>Админ: admin / admin123</p>
+                    <p>Пользователь: sobaka / sobaka123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

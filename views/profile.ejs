@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= profileUser.name %> - ВРАЗРЫВЕ
+    </title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <header>
+        <div class="kris">
+            <p class="logo">ВРАЗРЫВЕ</p>
+            <ul class="menu">
+                <li><a href="/" style="color: white;">Лента</a></li>
+                <li><a href="#" onclick="showMessages(); loadChatMessages();" style="color: white;">Сообщения</a></li>
+                <li><a href="/profile/<%= currentUser ? currentUser.id : '1' %>" style="color: white;">Профиль</a></li>
+                <% if (currentUser && currentUser.role==='admin' ) { %>
+                    <li><a href="/admin" style="color: white;">Админка</a></li>
+                    <% } %>
+                        <% if (currentUser) { %>
+                            <li><a href="/logout" style="color: white;">Выйти</a></li>
+                            <% } else { %>
+                                <li><a href="/login" style="color: white;">Войти</a></li>
+                                <% } %>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <div class="fon"></div>
+        <div class="sob">
+            <div class="ava">
+                <img class="vava" src="<%= profileUser.avatar %>" alt="аватарочка">
+                <% if (isOwner) { %>
+                    <form action="/profile/update" method="POST" enctype="multipart/form-data" class="avatar-form">
+                        <label class="cam">
+                            <img src="/image/foto.svg" alt="изменить аватарочку">
+                            <input type="file" name="avatar" accept="image/*" style="display: none;">
+                        </label>
+                    </form>
+                    <% } %>
+            </div>
+            <div class="info">
+                <div class="inf-txt">
+                    <div class="inf-da">
+                        <% if (isOwner) { %>
+                            <div id="viewMode">
+                                <p class="name">
+                                    <%= profileUser.name %>
+                                </p>
+                                <p class="age">
+                                    <%= profileUser.age %>, <%= profileUser.city %>
+                                </p>
+                                <% if (profileUser.about && profileUser.about.trim() !=='' ) { %>
+                                    <p class="about">
+                                        <%= profileUser.about %>
+                                    </p>
+                                    <% } %>
+                                            <button class="ofig" onclick="enableEdit()">Редактировать</button>
+                            </div>
+                            <form id="editMode" action="/profile/update" method="POST" class="name-form"
+                                style="display: none;">
+                                <input type="text" name="name" value="<%= profileUser.name %>" class="name-input"
+                                    placeholder="Имя">
+                                <p class="age">
+                                    <input type="text" name="age" value="<%= profileUser.age %>" class="age-input"
+                                        placeholder="Возраст">
+                                    <input type="text" name="city" value="<%= profileUser.city %>" class="city-input"
+                                        placeholder="Город">
+                                </p>
+                                <textarea name="about" class="about-input"
+                                    placeholder="О себе"><%= profileUser.about %></textarea>
+                                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                    <button type="submit" class="save-btn">Сохранить</button>
+                                    <button type="button" onclick="cancelEdit()">Отмена</button>
+                                </div>
+                            </form>
+                            <% } else { %>
+                                <p class="name">
+                                    <%= profileUser.name %>
+                                </p>
+                                <p class="age">
+                                    <%= profileUser.age %>, <%= profileUser.city %>
+                                </p>
+                                <% if (profileUser.about && profileUser.about.trim() !=='' ) { %>
+                                    <p class="about">
+                                        <%= profileUser.about %>
+                                    </p>
+                                    <% } %>
+                                        <% } %>
+                    </div>
+                    <% if (isOwner) { %>
+                        <form action="/logout" method="GET">
+                            <button type="submit">Покинуть</button>
+                        </form>
+                        <% } %>
+                            <% if (isAdmin && !isOwner && profileUser.username !=='admin' ) { %>
+                                <form action="/admin/user/<%= profileUser.id %>/delete" method="POST">
+                                    <button type="submit"
+                                        onclick="return confirm('Удалить пользователя <%= profileUser.name %>?')"
+                                        style="background-color: #7e0000;">Удалить аккаунт</button>
+                                </form>
+                                <% } %>
+                </div>
+                <div class="photo">
+                    <p class="moi">Мои фото</p>
+                    <div class="fotki">
+                        <% const userPosts=posts.filter(post=> post.image).slice(0, 3); %>
+                            <% if (userPosts.length> 0) { %>
+                                <% userPosts.forEach(post=> { %>
+                                    <img src="<%= post.image %>" alt="фото пользователя">
+                                    <% }) %>
+                                        <% } else { %>
+                                            <p class="about">Пока нифига нету</p>
+                                            <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% posts.forEach(post=> { %>
+            <div class="post">
+                <div class="headik">
+                    <div class="nit">
+                        <img src="<%= profileUser.avatar %>" alt="аватарочка">
+                        <p>
+                            <%= profileUser.name %>
+                        </p>
+                    </div>
+                    <% if (isOwner || (currentUser && currentUser.role==='admin' )) { %>
+                        <form action="/post/<%= post.id %>/delete" method="POST" style="display: inline;">
+                            <button type="submit" onclick="return confirm('Удалить пост?')"
+                                style="background: none; border: none; cursor: pointer; font-size: 24px;">
+                                <img src="/image/tri.svg" alt="три точки">
+                            </button>
+                        </form>
+                        <% } else { %>
+                            <img src="/image/tri.svg" alt="три точки">
+                            <% } %>
+                </div>
+                <div class="votda">
+                    <p class="opis">
+                        <%= post.content %>
+                    </p>
+                    <% if (post.image) { %>
+                        <div class="foti">
+                            <img src="<%= post.image %>" alt="изображение поста" style="width: 100%;">
+                        </div>
+                        <% } %>
+                            <div class="footik">
+                                <div class="like">
+                                    <img src="/image/like.svg" alt="лайке" class="like-btn"
+                                        data-post-id="<%= post.id %>" style="cursor: pointer;">
+                                    <p class="like-count">
+                                        <%= post.likes %>
+                                    </p>
+                                </div>
+                                <p class="date">
+                                    <%= new Date(post.createdAt).toLocaleDateString() %>
+                                </p>
+                            </div>
+                </div>
+            </div>
+            <% }) %>
+
+                <% if (isOwner) { %>
+                    <div class="post" style="margin-top: 30px;">
+                        <div class="headik">
+                            <div class="nit">
+                                <img src="<%= profileUser.avatar %>" alt="аватарочка">
+                                <p>
+                                    <%= profileUser.name %>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="votda">
+                            <form action="/post/create" method="POST" enctype="multipart/form-data">
+                                <textarea name="content" class="opisf" placeholder="Что у вас нового?"></textarea>
+                                <div class="foti">
+                                    <label class="file-upload-label">
+                                        <input type="file" name="postImage" accept="image/*" class="file-input">
+                                        Добавить фото
+                                    </label>
+                                    <button type="submit" class="submit-button">
+                                        Опубликовать
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <% } %>
+    </main>
+
+    <div id="messagesModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="hideMessages()">&times;</span>
+            <h2 class="modal-title">Чат с Администратором</h2>
+            <div id="chatMessages" class="chat-messages">
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Напишите сообщение..." <%=!currentUser ? 'disabled' : ''
+                    %>>
+                <button onclick="sendMessage()" <%=!currentUser ? 'disabled' : '' %>>Отправить</button>
+            </div>
+            <% if (currentUser) { %>
+                <p class="chat-hint">Администратор отвечает в рабочее время (понедельник-пятница, 9:00-18:00)</p>
+                <% } else { %>
+                    <p class="chat-hint">Войдите в систему, чтобы использовать чат</p>
+                    <% } %>
+        </div>
+    </div>
+
+    <footer>
+        <div class="kotik">
+            <div class="kris">
+                <p class="logo">ВРАЗРЫВЕ</p>
+                <ul class="menu">
+                    <li>Сообщения</li>
+                    <li>Новости</li>
+                    <li>Друзья</li>
+                    <li>Профиль</li>
+                </ul>
+            </div>
+            <div class="tinka">
+                <p>Политика конфиденциальности</p>
+                <p>Пользовательское соглашение</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function enableEdit() {
+            const viewMode = document.getElementById('viewMode');
+            const editMode = document.getElementById('editMode');
+
+            viewMode.style.display = 'none';
+            editMode.style.display = 'block';
+
+            const nameInput = editMode.querySelector('.name-input');
+            nameInput.focus();
+            nameInput.select();
+        }
+
+        function cancelEdit() {
+            const viewMode = document.getElementById('viewMode');
+            const editMode = document.getElementById('editMode');
+
+            viewMode.style.display = 'block';
+            editMode.style.display = 'none';
+        }
+
+        document.querySelectorAll('input[type="file"]').forEach(input => {
+            input.addEventListener('change', function () {
+                if (this.closest('form')) {
+                    this.closest('form').submit();
+                }
+            });
+        });
+
+        document.querySelectorAll('.like-btn').forEach(img => {
+            img.addEventListener('click', async function () {
+                const postId = this.dataset.postId;
+                const likeCount = this.nextElementSibling;
+
+                try {
+                    const response = await fetch(`/post/${postId}/like`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        likeCount.textContent = data.likes;
+
+                        this.style.transform = 'scale(1.2)';
+                        setTimeout(() => {
+                            this.style.transform = 'scale(1)';
+                        }, 200);
+                    }
+                } catch (error) {
+                    console.error('Ошибка:', error);
+                }
+            });
+        });
+
+        let chatInterval;
+
+        function showMessages() {
+            document.getElementById('messagesModal').style.display = 'block';
+            loadChatMessages();
+            if (currentUser) {
+                chatInterval = setInterval(loadChatMessages, 3000);
+            } else {
+                const chatContainer = document.getElementById('chatMessages');
+                chatContainer.innerHTML = '<div class="chat-message message-admin"><strong>Админ:</strong> Для использования чата войдите в систему!</div>';
+            }
+        }
+
+        function hideMessages() {
+            document.getElementById('messagesModal').style.display = 'none';
+            clearInterval(chatInterval);
+        }
+
+        async function loadChatMessages() {
+            try {
+                const response = await fetch('/chat/messages');
+                const messages = await response.json();
+
+                const chatContainer = document.getElementById('chatMessages');
+                chatContainer.innerHTML = '';
+
+                if (messages.length === 0) {
+                    chatContainer.innerHTML = '<div class="chat-message message-admin"><strong>Админ:</strong> Привет! Пишите свои вопросы, я отвечу когда буду онлайн.</div>';
+                } else {
+                    messages.forEach(msg => {
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = `chat-message ${msg.User.role === 'admin' ? 'message-admin' : 'message-user'}`;
+                        messageDiv.innerHTML = `<strong>${msg.User.name}:</strong> ${msg.message}`;
+                        chatContainer.appendChild(messageDiv);
+                    });
+                }
+
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            } catch (error) {
+                console.error('Ошибка загрузки сообщений:', error);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (!message) {
+                alert('Введите сообщение');
+                return;
+            }
+
+            try {
+                const response = await fetch('/chat/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    input.value = '';
+
+                    const chatContainer = document.getElementById('chatMessages');
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'chat-message message-user';
+                    messageDiv.innerHTML = `<strong><%= currentUser ? currentUser.name : 'Вы' %>:</strong> ${message}`;
+                    chatContainer.appendChild(messageDiv);
+
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+
+                    setTimeout(loadChatMessages, 1000);
+                } else {
+                    alert('Ошибка отправки сообщения: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Ошибка отправки:', error);
+                alert('Ошибка отправки сообщения');
+            }
+        }
+
+        document.getElementById('chatInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        window.onclick = function (event) {
+            const modal = document.getElementById('messagesModal');
+            if (event.target === modal) {
+                hideMessages();
+            }
+        };
+
+        if (currentUser) {
+            window.addEventListener('load', function () {
+                loadChatMessages();
+            });
+        } 
+    </script>
+</body>
+
+</html>
